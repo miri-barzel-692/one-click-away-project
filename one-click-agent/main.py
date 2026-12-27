@@ -4,7 +4,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from openai import OpenAI
-from tools import TOOLS, SERVER_TOOLS, CLIENT_TOOLS
+from tools import TOOLS, SERVER_TOOLS, CLIENT_TOOLS, PROTECTED_TOOLS
+from logger import RequestLogger
 
 _orig = ssl.create_default_context
 def _relaxed(*a, **k):
@@ -64,6 +65,7 @@ app.add_middleware(
 
 class ChatRequest(BaseModel):
     message: str
+    token: str = ""
 
 
 class ChatResponse(BaseModel):
@@ -78,11 +80,15 @@ def health():
 
 @app.post("/chat", response_model=ChatResponse)
 def chat(req: ChatRequest):
+    log = RequestLogger(req.message)
     history = [{"role": "user", "content": req.message}]
     actions = []
+    token = req.token
     if MOCK:
+        log.tool_called("prepare_email")
+        log.save(token)
         return ChatResponse(text="הכנתי הזמנה מותאמת לנמענת. אשרי כדי להמשיך.", actions=[DEMO_ACTION])
-
+try:    
     while True:
         response = client.responses.create(
             model=MODEL,
@@ -95,19 +101,27 @@ def chat(req: ChatRequest):
         function_calls = [item for item in response.output if item.type == "function_call"]
 
         if not function_calls:
+            log.save(token)
             return ChatResponse(text=response.output_text, actions=actions)
 
         for call in function_calls:
+            log.tool_called(call.name)
             args = json.loads(call.arguments) if call.arguments else {}
 
             if call.name in CLIENT_TOOLS:
                 actions.append({"type": call.name, "payload": args})
                 result = {"status": "prepared", "note": "ממתין לאישור המנהלת"}
+            elif call.name in PROTECTED_TOOLS and not token:
+                result = {"error": "אין הרשאה: נדרש טוקן מנהלת"}
             else:
-                result = SERVER_TOOLS[call.name](**args)
+                result = SERVER_TOOLS[call.name](token=token,**args)
 
             history.append({
                 "type": "function_call_output",
                 "call_id": call.call_id,
                 "output": json.dumps(result, ensure_ascii=False, default=str),
             })
+except Exception as e:
+    log.fail(e)
+    log.save(token)
+    return ChatResponse(text=f"שגיאה: {e}", actions=[])

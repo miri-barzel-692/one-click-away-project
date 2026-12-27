@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders  } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
@@ -20,6 +20,8 @@ export class AiGuideService {
   private readonly api = environment.apiUrl;
 
   send(message: string): Observable<AgentResponse> {
-    return this.http.post<AgentResponse>(`${this.api}/agent/chat`, { message });
+    const token = localStorage.getItem('admin_token') ?? '';
+    const headers = new HttpHeaders({ 'x-admin-token': token });
+    return this.http.post<AgentResponse>(`${this.api}/agent/chat`, { message }, { headers });
   }
 }

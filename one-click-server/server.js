@@ -51,7 +51,14 @@ const scoreSchema = new mongoose.Schema({
   hintsUsed: { type: Number, default: 0 },
 });
 const Score = mongoose.model('Score', scoreSchema);
-
+const Log = mongoose.model('Log', new mongoose.Schema({
+  message: String,
+  toolsUsed: [String],
+  status: String,
+  error: String,
+  durationSeconds: Number,
+  createdAt: { type: Date, default: Date.now },
+}));
 async function seedIfEmpty() {
   const count = await Score.countDocuments();
   if (count === 0) {
@@ -276,10 +283,11 @@ const AGENT_URL = process.env.AGENT_URL || 'http://localhost:8000';
 app.post('/api/agent/chat', async (req, res) => {
   try {
     const { message } = req.body;
+    const token = req.header('x-admin-token') || '';
     const response = await fetch(`${AGENT_URL}/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, token }),
     });
     const data = await response.json();
     res.json(data);
@@ -289,6 +297,10 @@ app.post('/api/agent/chat', async (req, res) => {
   }
 });
 app.get('/api/stats', async (req, res) => {
+  const token = req.header('x-admin-token') || '';
+  if (token !== process.env.ADMIN_TOKEN) {
+    return res.status(401).json({ error: 'אין הרשאה' });
+  }
   const scores = await Score.find();
   const total = scores.length;
   const successful = scores.filter((s) => s.success).length;
@@ -300,7 +312,25 @@ app.get('/api/stats', async (req, res) => {
   }));
   res.json({ total, successful, failed, games });
 });
+// שמירת לוג (מהפייתון)
+app.post('/api/logs', async (req, res) => {
+  const token = req.header('x-admin-token') || '';
+  if (token !== process.env.ADMIN_TOKEN) {
+    return res.status(401).json({ error: 'אין הרשאה' });
+  }
+  const log = await Log.create(req.body);
+  res.json(log);
+});
 
+// שליפת לוגים
+app.get('/api/logs', async (req, res) => {
+  const token = req.header('x-admin-token') || '';
+  if (token !== process.env.ADMIN_TOKEN) {
+    return res.status(401).json({ error: 'אין הרשאה' });
+  }
+  const logs = await Log.find().sort({ createdAt: -1 }).limit(50);
+  res.json(logs);
+});
 app.listen(PORT, () => {
   console.log(`✅ Server running at http://localhost:${PORT}`);
 });

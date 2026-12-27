@@ -51,7 +51,7 @@ export class GuideChatComponent {
   }
 
   private handleActions(actions: { type: string; payload: any }[]): void {
-    for (const action of actions) {
+    for (const action of actions ?? []) {
       if (action.type === 'prepare_email') {
         const p = action.payload;
         const msg = this.makeMessage('guide', '');
