@@ -122,63 +122,69 @@ function drawCard(name, size) {
   const m = 22, cx = W / 2; // m = שוליים פנימיים לצל
   // כרטיס לבן עם צל רך
   ctx.save();
-  ctx.shadowColor = 'rgba(23,35,70,0.14)';
+  ctx.shadowColor = 'rgba(23,35,70,0.13)';
   ctx.shadowBlur = 34; ctx.shadowOffsetY = 12;
   roundRect(ctx, m, m, W - m * 2, H - m * 2, 26);
   ctx.fillStyle = '#ffffff'; ctx.fill();
   ctx.restore();
 
-  // אייקון דף
-  const ix = cx - 26, iy = 60, iw = 52, ih = 62, corner = 14;
+  // === אייקון דף גדול, קיפול בפינה שמאלית-עליונה ===
+  const iw = 66, ih = 80, ix = cx - iw / 2, iy = 54, corner = 20, rr = 6;
+  // גוף הדף (פינה שמאלית-עליונה חתוכה)
   ctx.beginPath();
-  ctx.moveTo(ix, iy); ctx.lineTo(ix + iw - corner, iy);
-  ctx.lineTo(ix + iw, iy + corner); ctx.lineTo(ix + iw, iy + ih);
-  ctx.lineTo(ix, iy + ih); ctx.closePath();
-  ctx.fillStyle = '#f7f8fa'; ctx.fill();
-  ctx.strokeStyle = '#cfd4db'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
-  // פינה מקופלת
+  ctx.moveTo(ix + corner, iy);
+  ctx.lineTo(ix + iw - rr, iy);
+  ctx.arcTo(ix + iw, iy, ix + iw, iy + rr, rr);
+  ctx.lineTo(ix + iw, iy + ih - rr);
+  ctx.arcTo(ix + iw, iy + ih, ix + iw - rr, iy + ih, rr);
+  ctx.lineTo(ix + rr, iy + ih);
+  ctx.arcTo(ix, iy + ih, ix, iy + ih - rr, rr);
+  ctx.lineTo(ix, iy + corner);
+  ctx.closePath();
+  ctx.fillStyle = '#f5f6f8'; ctx.fill();
+  ctx.strokeStyle = '#cfd4db'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke();
+  // דש הקיפול (משולש קטן שמאל-עליון)
   ctx.beginPath();
-  ctx.moveTo(ix + iw - corner, iy);
-  ctx.lineTo(ix + iw - corner, iy + corner);
-  ctx.lineTo(ix + iw, iy + corner);
-  ctx.stroke();
-  // שורות באייקון
-  ctx.strokeStyle = '#d9dde3'; ctx.lineWidth = 2.5;
-  for (let i = 0; i < 3; i++) {
-    const y = iy + 26 + i * 10;
-    ctx.beginPath();
-    ctx.moveTo(ix + 11, y);
-    ctx.lineTo(ix + iw - 11 - (i === 2 ? 12 : 0), y);
-    ctx.stroke();
-  }
+  ctx.moveTo(ix, iy + corner);
+  ctx.lineTo(ix + corner, iy + corner);
+  ctx.lineTo(ix + corner, iy);
+  ctx.closePath();
+  ctx.fillStyle = '#eef1f4'; ctx.fill();
+  ctx.strokeStyle = '#cfd4db'; ctx.stroke();
+  // שורות טקסט
+  ctx.strokeStyle = '#cdd2d9'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  const lx1 = ix + 14, lx2 = ix + iw - 14;
+  ctx.beginPath(); ctx.moveTo(lx1, iy + 40); ctx.lineTo(lx2, iy + 40); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(lx1, iy + 52); ctx.lineTo(lx2, iy + 52); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(lx1 + 16, iy + 64); ctx.lineTo(lx2, iy + 64); ctx.stroke();
 
-  // תג PDF אדום עם זוהר רך (חופף לתחתית האייקון)
-  const bw = 60, bh = 27, bx = cx - bw / 2, by = iy + ih - 16;
+  // === תג PDF אדום בפינה שמאלית-תחתונה, חופף ===
+  const bw = 62, bh = 28, bx = ix - 8, by = iy + ih - 20;
   ctx.save();
-  ctx.shadowColor = 'rgba(229,52,44,0.45)';
+  ctx.shadowColor = 'rgba(229,52,44,0.5)';
   ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
   roundRect(ctx, bx, by, bw, bh, 8);
   ctx.fillStyle = '#e5342c'; ctx.fill();
   ctx.restore();
   ctx.fillStyle = '#ffffff'; ctx.font = '700 14px HeBold';
-  ctx.fillText('PDF', cx, by + 18);
+  ctx.fillText('PDF', bx + bw / 2, by + 19);
 
-  // שם הקובץ + גודל
-  ctx.fillStyle = '#1f2937'; ctx.font = '700 21px HeBold';
-  ctx.fillText(name, cx, 190);
+  // === שם + גודל ===
+  ctx.fillStyle = '#1f2937'; ctx.font = '700 22px HeBold';
+  ctx.fillText(name, cx, 206);
   ctx.fillStyle = '#9aa1ac'; ctx.font = '400 15px He';
-  ctx.fillText(size, cx, 216);
+  ctx.fillText(size, cx, 232);
 
-  // כפתור כחול עם צל
-  const btnW = 196, btnH = 52, btnX = cx - btnW / 2, btnY = 246;
+  // === כפתור כחול עם צל ===
+  const btnW = 200, btnH = 54, btnX = cx - btnW / 2, btnY = 256;
   ctx.save();
-  ctx.shadowColor = 'rgba(31,79,214,0.38)';
+  ctx.shadowColor = 'rgba(31,79,214,0.4)';
   ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
-  roundRect(ctx, btnX, btnY, btnW, btnH, 26);
+  roundRect(ctx, btnX, btnY, btnW, btnH, 27);
   ctx.fillStyle = '#1f4fd6'; ctx.fill();
   ctx.restore();
   ctx.fillStyle = '#ffffff'; ctx.font = '700 17px HeBold';
-  ctx.fillText('לחצו לפתיחה', cx, btnY + 33);
+  ctx.fillText('לחצו לפתיחה', cx, btnY + 34);
 
   return canvas.toBuffer('image/png');
 }
