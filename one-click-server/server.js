@@ -113,26 +113,29 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 function drawCard(name, size) {
-  const W = 300, H = 340, s = 2; // s = פי כמה להגדיל לחדות
+  const W = 320, H = 360, s = 2; // s = פי כמה להגדיל לחדות
   const canvas = createCanvas(W * s, H * s);
   const ctx = canvas.getContext('2d');
   ctx.scale(s, s);
   ctx.textAlign = 'center';
 
-  const pad = 14, cx = W / 2;
-  // כרטיס לבן עם פינות מעוגלות
-  roundRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 20);
+  const m = 22, cx = W / 2; // m = שוליים פנימיים לצל
+  // כרטיס לבן עם צל רך
+  ctx.save();
+  ctx.shadowColor = 'rgba(23,35,70,0.14)';
+  ctx.shadowBlur = 34; ctx.shadowOffsetY = 12;
+  roundRect(ctx, m, m, W - m * 2, H - m * 2, 26);
   ctx.fillStyle = '#ffffff'; ctx.fill();
-  ctx.lineWidth = 1; ctx.strokeStyle = '#eceef1'; ctx.stroke();
+  ctx.restore();
 
   // אייקון דף
-  const ix = cx - 23, iy = 46, iw = 46, ih = 56, corner = 12;
+  const ix = cx - 26, iy = 60, iw = 52, ih = 62, corner = 14;
   ctx.beginPath();
   ctx.moveTo(ix, iy); ctx.lineTo(ix + iw - corner, iy);
   ctx.lineTo(ix + iw, iy + corner); ctx.lineTo(ix + iw, iy + ih);
   ctx.lineTo(ix, iy + ih); ctx.closePath();
-  ctx.fillStyle = '#f3f4f6'; ctx.fill();
-  ctx.strokeStyle = '#c7ccd4'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#f7f8fa'; ctx.fill();
+  ctx.strokeStyle = '#cfd4db'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
   // פינה מקופלת
   ctx.beginPath();
   ctx.moveTo(ix + iw - corner, iy);
@@ -140,35 +143,42 @@ function drawCard(name, size) {
   ctx.lineTo(ix + iw, iy + corner);
   ctx.stroke();
   // שורות באייקון
-  ctx.strokeStyle = '#d4d8de';
+  ctx.strokeStyle = '#d9dde3'; ctx.lineWidth = 2.5;
   for (let i = 0; i < 3; i++) {
-    const y = iy + 22 + i * 9;
+    const y = iy + 26 + i * 10;
     ctx.beginPath();
-    ctx.moveTo(ix + 9, y);
-    ctx.lineTo(ix + iw - 9 - (i === 2 ? 10 : 0), y);
+    ctx.moveTo(ix + 11, y);
+    ctx.lineTo(ix + iw - 11 - (i === 2 ? 12 : 0), y);
     ctx.stroke();
   }
 
-  // תג PDF אדום (חופף לתחתית האייקון)
-  const bw = 54, bh = 24, by = iy + ih - 14;
-  roundRect(ctx, cx - bw / 2, by, bw, bh, 7);
+  // תג PDF אדום עם זוהר רך (חופף לתחתית האייקון)
+  const bw = 60, bh = 27, bx = cx - bw / 2, by = iy + ih - 16;
+  ctx.save();
+  ctx.shadowColor = 'rgba(229,52,44,0.45)';
+  ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
+  roundRect(ctx, bx, by, bw, bh, 8);
   ctx.fillStyle = '#e5342c'; ctx.fill();
-  ctx.fillStyle = '#ffffff'; ctx.font = '700 13px HeBold';
-  ctx.fillText('PDF', cx, by + 16);
+  ctx.restore();
+  ctx.fillStyle = '#ffffff'; ctx.font = '700 14px HeBold';
+  ctx.fillText('PDF', cx, by + 18);
 
-  // שם הקובץ
-  ctx.fillStyle = '#1f2937'; ctx.font = '700 19px HeBold';
-  ctx.fillText(name, cx, 168);
-  // גודל
-  ctx.fillStyle = '#9aa1ac'; ctx.font = '400 14px He';
-  ctx.fillText(size, cx, 192);
+  // שם הקובץ + גודל
+  ctx.fillStyle = '#1f2937'; ctx.font = '700 21px HeBold';
+  ctx.fillText(name, cx, 190);
+  ctx.fillStyle = '#9aa1ac'; ctx.font = '400 15px He';
+  ctx.fillText(size, cx, 216);
 
-  // כפתור כחול
-  const btnW = 180, btnH = 48, btnY = 224;
-  roundRect(ctx, cx - btnW / 2, btnY, btnW, btnH, 24);
+  // כפתור כחול עם צל
+  const btnW = 196, btnH = 52, btnX = cx - btnW / 2, btnY = 246;
+  ctx.save();
+  ctx.shadowColor = 'rgba(31,79,214,0.38)';
+  ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+  roundRect(ctx, btnX, btnY, btnW, btnH, 26);
   ctx.fillStyle = '#1f4fd6'; ctx.fill();
-  ctx.fillStyle = '#ffffff'; ctx.font = '700 16px HeBold';
-  ctx.fillText('לחצו לפתיחה', cx, btnY + 31);
+  ctx.restore();
+  ctx.fillStyle = '#ffffff'; ctx.font = '700 17px HeBold';
+  ctx.fillText('לחצו לפתיחה', cx, btnY + 33);
 
   return canvas.toBuffer('image/png');
 }
