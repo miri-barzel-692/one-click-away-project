@@ -1,0 +1,86 @@
+:host { direction: rtl; font-family: 'Heebo','Segoe UI',Arial,sans-serif; }
+
+.prep {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 28px 48px;
+  background: #fff;
+  color: #1a1a2e;
+  min-height: 100vh;
+}
+.prep__title { text-align: right; font-size: 24px; font-weight: 800; margin: 0 0 22px; }
+
+.lbl { display: block; text-align: right; font-weight: 700; margin-bottom: 8px; }
+.link {
+  width: 100%; box-sizing: border-box; padding: 13px 16px;
+  border: 1px solid #d7dbe0; border-radius: 10px; font: inherit; font-size: 15px;
+  color: #1a1a2e; background: #fff;
+}
+.hint { text-align: center; color: #8a909a; font-size: 13px; margin: 10px 0 22px; }
+
+.mail-preview {
+  border: 2px dashed #c7ccf0; border-radius: 14px; padding: 28px 26px;
+  text-align: right; line-height: 1.8;
+}
+.greet { margin: 0 0 14px; }
+.body-edit {
+  width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical;
+  font: inherit; font-size: 16px; line-height: 1.8; color: #1a1a2e; background: transparent;
+  min-height: 80px;
+}
+
+.attach-wrap { display: flex; justify-content: center; margin: 26px 0; }
+.attach-card {
+  width: 230px; background: #fff; border: 1px solid #e6e8ec; border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08); padding: 22px 18px 18px; text-align: center;
+}
+.attach-visual { position: relative; display: inline-block; margin-bottom: 14px; }
+.pdf-badge {
+  position: absolute; bottom: 4px; left: -6px;
+  background: #e53935; color: #fff; font-weight: 800; font-size: 11px;
+  padding: 3px 7px; border-radius: 5px;
+}
+.attach-name { font-weight: 700; font-size: 15px; }
+.attach-size { color: #9aa0a6; font-size: 12px; margin: 2px 0 14px; }
+.attach-open {
+  width: 100%; padding: 10px; border: none; border-radius: 22px;
+  background: #2546d8; color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+}
+.attach-open:hover { filter: brightness(1.08); }
+
+.sign { margin-top: 20px; }
+.sign p { margin: 0; }
+
+.prep__footer {
+  display: flex; align-items: center; gap: 14px; justify-content: flex-start;
+  margin-top: 22px;
+}
+.copy-btn {
+  padding: 12px 26px; border: none; border-radius: 10px;
+  background: #2546d8; color: #fff; font: inherit; font-weight: 800; cursor: pointer;
+}
+.back-btn {
+  padding: 12px 20px; border: 1px solid #d7dbe0; border-radius: 10px;
+  background: #fff; color: #444; font: inherit; cursor: pointer;
+}
+.copied { color: #1aa860; font-weight: 700; opacity: 0; transition: opacity .2s; margin-inline-end: auto; }
+.copied.show { opacity: 1; }
+
+/* ===== overlay המסמך ===== */
+.doc-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.6); display: flex; align-items: flex-start; justify-content: center; padding: 24px; overflow: auto; }
+.doc-viewer { width: 100%; max-width: 680px; }
+.doc-toolbar { display: flex; align-items: center; justify-content: space-between; background: #323639; color: #e8eaed; padding: 10px 14px; border-radius: 8px 8px 0 0; }
+.doc-file { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; }
+.doc-badge { background: #e53935; color: #fff; font-weight: 700; font-size: 11px; padding: 3px 6px; border-radius: 4px; }
+.doc-close { background: none; border: none; color: #fff; font-size: 16px; cursor: pointer; }
+.sheet { background: #fff; color: #1a1a1a; padding: 48px 54px; font-family: 'Frank Ruhl Libre','David Libre','Times New Roman',serif; font-size: 16px; line-height: 1.75; border-radius: 0 0 4px 4px; }
+.letterhead { display: flex; align-items: center; gap: 16px; }
+.lh-logo { width: 54px; height: 54px; border-radius: 12px; display: grid; place-items: center; font-size: 28px; color: #fff; flex-shrink: 0; }
+.lh-name { font-size: 21px; font-weight: 700; }
+.lh-sub { font-size: 13px; color: #555; margin-top: 2px; }
+.lh-rule { height: 2px; margin: 14px 0 22px; }
+.doc-subject { font-weight: 700; font-size: 17px; text-decoration: underline; text-underline-offset: 4px; margin: 0 0 22px; }
+.doc-body p { margin: 0 0 14px; }
+.doc-sign { margin-top: 28px; }
+.sig-name { font-weight: 700; margin: 0; }
+.sig-role { color: #555; margin: 2px 0 0; }

@@ -6,9 +6,10 @@ import { InviteListComponent } from '../invite-list/invite-list.component';
 import { CreatedInvite } from '../../../core/models/invite.model';
 import { InvitesService } from '../../../core/services/invites.service';
 import { SoundService } from '../../../core/services/sound.service';
+import { GuideChatComponent } from '../../guide/guide-chat/guide-chat.component';
 @Component({
   selector: 'app-dashboard-page',
-  imports: [InviteFormComponent, InviteListComponent],
+  imports: [InviteFormComponent, InviteListComponent, GuideChatComponent],
   templateUrl: './dashboard-page.component.html',
   styleUrl: './dashboard-page.component.scss'
 })

@@ -1,0 +1,95 @@
+@if (draft(); as d) {
+  <div class="prep">
+    <h1 class="prep__title">הכנת המייל</h1>
+
+    <label class="lbl">הקישור מאזור המנהלת</label>
+    <input class="link" [value]="d.link" readonly />
+    <p class="hint">מדביקים כאן את הקישור של החברה, לוחצים "העתק", ומדביקים בגוף המייל (Ctrl+V).</p>
+
+    <div class="mail-preview">
+      <p class="greet">שלום רב,</p>
+      <textarea class="body-edit" [(ngModel)]="body"></textarea>
+
+      <div class="attach-wrap">
+        <div class="attach-card">
+          <div class="attach-visual">
+            <svg viewBox="0 0 48 56" width="46" height="54" fill="none" stroke="#c7ccd4" stroke-width="2" stroke-linejoin="round">
+              <path d="M8 2h24l10 10v42a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" />
+              <path d="M32 2v10h10" />
+              <line x1="14" y1="26" x2="34" y2="26" stroke-linecap="round" />
+              <line x1="14" y1="34" x2="34" y2="34" stroke-linecap="round" />
+              <line x1="14" y1="42" x2="26" y2="42" stroke-linecap="round" />
+            </svg>
+            <span class="pdf-badge">PDF</span>
+          </div>
+          <div class="attach-name">{{ d.pdfFilename }}</div>
+          <div class="attach-size">277 KB</div>
+          <button class="attach-open" (click)="openDoc()">לחצו לפתיחה</button>
+        </div>
+      </div>
+
+      <div class="sign">
+        <p>בהצלחה,</p>
+        <p>{{ d.signName }}</p>
+        <p>{{ d.signRole }}</p>
+      </div>
+    </div>
+
+    <div class="prep__footer">
+      <span class="copied" [class.show]="copied()">✓ הועתק – עכשיו מדביקים במייל</span>
+      <button class="copy-btn" (click)="copyEmail()">העתקה</button>
+      <button class="back-btn" (click)="back()">חזרה</button>
+    </div>
+  </div>
+
+  <!-- מקור ה-HTML של המייל (מוסתר) — תמונת כרטיס אמיתית מהשרת, עטופה בקישור. -->
+  <div #emailSource aria-hidden="true" style="position:absolute; left:-9999px; top:0;">
+    <div dir="rtl" style="font-family:Arial,sans-serif; color:#1f2937; font-size:15px; line-height:1.7; max-width:600px;">
+      <p style="margin:0 0 14px;">שלום רב,</p>
+      @for (line of bodyParagraphs; track line) {
+        <p style="margin:0 0 10px;">{{ line }}</p>
+      }
+
+      <p style="margin:20px 0; text-align:center;">
+        <a [attr.href]="d.link" style="text-decoration:none;">
+          <img [attr.src]="cardImageUrl" [attr.alt]="d.pdfFilename" width="250" style="display:inline-block; border:0;" />
+        </a>
+      </p>
+
+      <p style="margin-top:14px;">בהצלחה,<br>{{ d.signName }}<br>{{ d.signRole }}</p>
+    </div>
+  </div>
+
+  @if (docOpen()) {
+    <div class="doc-overlay" (click)="closeDoc()">
+      <div class="doc-viewer" (click)="$event.stopPropagation()">
+        <header class="doc-toolbar">
+          <span class="doc-file"><span class="doc-badge">PDF</span> {{ d.pdfFilename }}.pdf</span>
+          <button class="doc-close" (click)="closeDoc()">✕</button>
+        </header>
+        <article class="sheet">
+          <header class="letterhead">
+            <div class="lh-logo" [style.background]="d.accentColor">{{ d.logo }}</div>
+            <div class="lh-text">
+              <div class="lh-name" [style.color]="d.accentColor">{{ d.orgName }}</div>
+              <div class="lh-sub">{{ d.orgSubtitle }}</div>
+            </div>
+          </header>
+          <div class="lh-rule" [style.background]="d.accentColor"></div>
+          <p class="doc-subject">הנדון: {{ d.docSubject }}</p>
+          <div class="doc-body">
+            @for (para of docParagraphs(); track para) {
+              <p>{{ para }}</p>
+            }
+          </div>
+          <div class="doc-sign">
+            <p class="sig-name">{{ d.signName }}</p>
+            <p class="sig-role">{{ d.signRole }}</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  }
+} @else {
+  <p style="padding:40px; text-align:center;">אין טיוטה. חזרי ללוח המנהלת.</p>
+}

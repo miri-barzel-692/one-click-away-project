@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+openai
+python-dotenv
+fpdf2
+python-bidi

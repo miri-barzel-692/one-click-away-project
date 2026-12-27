@@ -1,1 +1,61 @@
-<p>guide-chat works!</p>
+@if (open()) {
+  <div class="chat-wrap">
+    <section class="chat-panel">
+      <header class="chat-header">
+        <span class="chat-header__title">
+          <svg class="chat-header__icon" viewBox="0 0 24 24" width="18" height="18" fill="none"
+               stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.38 8.38 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z" />
+            <path d="M12 8.2l.9 2.4 2.4.9-2.4.9L12 14.8l-.9-2.4-2.4-.9 2.4-.9L12 8.2z" fill="currentColor" stroke="none" />
+          </svg>
+          Ask AI
+        </span>
+        <button class="chat-header__close" (click)="toggle()">✕</button>
+      </header>
+
+      <div class="chat-messages">
+        @for (msg of messages(); track msg.id) {
+          @if (msg.proposal) {
+            <div class="proposal-card">
+              <div class="proposal-card__title">הצעת מייל מותאם</div>
+              <div class="proposal-card__row"><span>נמענת:</span><strong>{{ msg.proposal.recipientLabel }}</strong></div>
+              <div class="proposal-card__row"><span>נושא:</span><strong>{{ msg.proposal.emailSubject }}</strong></div>
+              <div class="proposal-card__row"><span>משך:</span><strong>{{ msg.proposal.durationSeconds }} שניות</strong></div>
+
+              @if (msg.proposal.status === 'pending') {
+                <div class="proposal-card__actions">
+                  <button class="btn-approve" (click)="approve(msg)">אישור</button>
+                  <button class="btn-cancel" (click)="cancel(msg)">ביטול</button>
+                </div>
+              } @else if (msg.proposal.status === 'approved') {
+                <div class="proposal-card__status approved">✓ אושר — עוברים למסך המייל</div>
+              } @else {
+                <div class="proposal-card__status cancelled">בוטל</div>
+              }
+            </div>
+          } @else {
+            <div
+              class="msg"
+              [class.msg-player]="msg.from === 'player'"
+              [class.msg-guide]="msg.from === 'guide'"
+            >
+              {{ msg.text }}
+            </div>
+          }
+        }
+        @if (loading()) {
+          <div class="msg msg-guide typing"><span></span><span></span><span></span></div>
+        }
+      </div>
+
+      <form class="chat-input" (ngSubmit)="send()">
+        <input type="text" name="draft" [(ngModel)]="draft" placeholder="כתבי כאן..." autocomplete="off" />
+        <button type="submit" [disabled]="loading()" class="send-btn" aria-label="שלח">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path d="M2 21l21-9L2 3v7l15 2-15 2z" />
+          </svg>
+        </button>
+      </form>
+    </section>
+  </div>
+}
