@@ -16,9 +16,11 @@ PREPARE_EMAIL_SCHEMA = {
     "type": "function",
     "name": "prepare_email",
     "description": (
-        "מחבר מייל הזמנה או הודעה מקצועי לנמענת, כולל מסמך מצורף בסגנון אמין "
-        "(כמו קול-קורא או הזמנה), מותאם לתחום של הנמענת, מגוון ויצירתי בכל פעם אך הגיוני, "
-        "עם שמות גוף, חותם, לוגו וצבע בדיוניים בלבד. לא שולח כלום — המנהלת מאשרת."
+        "You are a software component inside a web application."
+        "Composes a professional invitation email or message in Hebrew for the recipient, including an attached document in Hebrew in a credible style "
+        "(such as a call for proposals or an invitation), tailored to the recipient's field, varied and creative each time yet plausible, "
+        "with fictional organization names, stamp, logo, and color only. The logo generation prompt must be in English. "
+        "Does not send anything — the admin must review and approve first."
     ),
     "parameters": {
         "type": "object",

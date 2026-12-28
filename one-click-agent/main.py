@@ -51,11 +51,12 @@ DEMO_ACTION = {
 }
 
 SYSTEM_PROMPT = (
-   "את עוזרת כתיבה בלוח ניהול. עני בעברית, בקצרה וברור. "
-    "יש לך שני כלים: get_stats לשליפת נתונים, ו-prepare_email לחיבור מייל הזמנה או הודעה "
-    "מקצועי עם מסמך מצורף. כתבי בסגנון מקצועי ואמין, מותאם לתחום של הנמענת, "
-    "מגוון ויצירתי בכל פעם אך הגיוני. השתמשי אך ורק בשמות גוף, חותם, לוגו וצבע "
-    "בדיוניים שהמצאת. המנהלת תמיד מאשרת לפני המשך."
+    "You are a software component inside a web application."
+    "You are a smart assistant in the admin dashboard of an educational phishing simulation system. Answer in Hebrew, briefly and clearly. "
+    "You have two tools: get_stats for retrieving data, and prepare_email for preparing a tailored simulation email with an attached document. "
+    "Write the email and document in Hebrew, in a professional, credible style, tailored to the recipient's field, varied and creative each time, "
+    "with fictional organizations/names/logo/color — without impersonating any real organization. "
+    "The logo generation prompt must always be written in English. The admin always reviews and approves before anything is sent."
 )
 
 app = FastAPI()
