@@ -320,6 +320,7 @@ app.post('/api/agent/chat/stream', async (req, res) => {
 
     res.set('Content-Type', 'application/x-ndjson');
     res.set('Cache-Control', 'no-cache');
+    res.set('X-Accel-Buffering', 'no');   // ← מבקש מהפרוקסי לא לאגור
 
     const reader = upstream.body.getReader();
     const decoder = new TextDecoder();

@@ -149,7 +149,11 @@ def chat_stream(req: ChatRequest):
         text, actions = compute_reply(req)
         for word in text.split(" "):
             yield json.dumps({"type": "text", "value": word + " "}, ensure_ascii=False) + "\n"
-            time.sleep(0.05)
+            time.sleep(0.25)
         yield json.dumps({"type": "done", "actions": actions}, ensure_ascii=False) + "\n"
 
-    return StreamingResponse(generate(), media_type="application/x-ndjson")
+        return StreamingResponse(
+        generate(),
+        media_type="application/x-ndjson",
+        headers={"X-Accel-Buffering": "no", "Cache-Control": "no-cache"},
+    )
