@@ -318,9 +318,10 @@ app.post('/api/agent/chat/stream', async (req, res) => {
       body: JSON.stringify({ message, token }),
     });
 
-    res.set('Content-Type', 'application/x-ndjson');
-    res.set('Cache-Control', 'no-cache');
-    res.set('X-Accel-Buffering', 'no');   // ← מבקש מהפרוקסי לא לאגור
+    res.set('Content-Type', 'text/event-stream; charset=utf-8');
+    res.set('Cache-Control', 'no-cache, no-transform');
+    res.set('X-Accel-Buffering', 'no');
+    res.flushHeaders();
 
     const reader = upstream.body.getReader();
     const decoder = new TextDecoder();

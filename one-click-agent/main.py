@@ -154,6 +154,6 @@ def chat_stream(req: ChatRequest):
 
     return StreamingResponse(
         generate(),
-        media_type="application/x-ndjson",
-        headers={"X-Accel-Buffering": "no", "Cache-Control": "no-cache"},
+        media_type="text/event-stream",
+        headers={"X-Accel-Buffering": "no", "Cache-Control": "no-cache, no-transform"},
     )
