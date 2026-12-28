@@ -47,10 +47,10 @@ PREPARE_EMAIL_SCHEMA = {
 TOOLS = [GET_STATS_SCHEMA, PREPARE_EMAIL_SCHEMA]
 PROTECTED_TOOLS = {"get_stats"}
 
-def get_stats() -> dict:
+def get_stats(token: str = "") -> dict:
     url = f"{NODE_URL}/stats"
     request = urllib.request.Request(url, headers={"x-admin-token": token})
-    with urllib.request.urlopen(url) as resp:
+    with urllib.request.urlopen(request) as resp:
         return json.loads(resp.read())
 
 

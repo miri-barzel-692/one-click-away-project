@@ -5,8 +5,6 @@ import { SoundService } from '../../../core/services/sound.service';
 import { FullscreenService } from '../../../core/services/fullscreen.service';
 import { Invite } from '../../../core/models/invite.model';
 
-
-
 @Component({
   selector: 'app-document-viewer',
   imports: [DatePipe, GlitchDirective],
@@ -22,6 +20,7 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
   @Output() escalate = new EventEmitter<void>();
 
   readonly modifiedAt = new Date();
+
   get fileName(): string {
     const base = this.invite?.pdfFilename;
     if (!base) return this.fallbackName;
@@ -32,9 +31,11 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     return !!(this.invite && this.invite.docBody && this.invite.orgName);
   }
 
+  // גוף המסמך מפוצל לפסקאות
   get docParagraphs(): string[] {
     return (this.invite?.docBody || '').split('\n').filter((l) => l.trim());
   }
+
   readonly glitching = signal(false);
   private enteredFullscreen = false;
 
