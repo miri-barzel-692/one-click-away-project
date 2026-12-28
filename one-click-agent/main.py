@@ -88,40 +88,40 @@ def chat(req: ChatRequest):
         log.tool_called("prepare_email")
         log.save(token)
         return ChatResponse(text="הכנתי הזמנה מותאמת לנמענת. אשרי כדי להמשיך.", actions=[DEMO_ACTION])
-try:    
-    while True:
-        response = client.responses.create(
-            model=MODEL,
-            instructions=SYSTEM_PROMPT,
-            input=history,
-            tools=TOOLS,
-        )
-        history += response.output
+    try:
+        while True:
+            response = client.responses.create(
+                model=MODEL,
+                instructions=SYSTEM_PROMPT,
+                input=history,
+                tools=TOOLS,
+            )
+            history += response.output
 
-        function_calls = [item for item in response.output if item.type == "function_call"]
+            function_calls = [item for item in response.output if item.type == "function_call"]
 
-        if not function_calls:
-            log.save(token)
-            return ChatResponse(text=response.output_text, actions=actions)
+            if not function_calls:
+                log.save(token)
+                return ChatResponse(text=response.output_text, actions=actions)
 
-        for call in function_calls:
-            log.tool_called(call.name)
-            args = json.loads(call.arguments) if call.arguments else {}
+            for call in function_calls:
+                log.tool_called(call.name)
+                args = json.loads(call.arguments) if call.arguments else {}
 
-            if call.name in CLIENT_TOOLS:
-                actions.append({"type": call.name, "payload": args})
-                result = {"status": "prepared", "note": "ממתין לאישור המנהלת"}
-            elif call.name in PROTECTED_TOOLS and not token:
-                result = {"error": "אין הרשאה: נדרש טוקן מנהלת"}
-            else:
-                result = SERVER_TOOLS[call.name](token=token,**args)
+                if call.name in CLIENT_TOOLS:
+                    actions.append({"type": call.name, "payload": args})
+                    result = {"status": "prepared", "note": "ממתין לאישור המנהלת"}
+                elif call.name in PROTECTED_TOOLS and not token:
+                    result = {"error": "אין הרשאה: נדרש טוקן מנהלת"}
+                else:
+                    result = SERVER_TOOLS[call.name](token=token, **args)
 
-            history.append({
-                "type": "function_call_output",
-                "call_id": call.call_id,
-                "output": json.dumps(result, ensure_ascii=False, default=str),
-            })
-except Exception as e:
-    log.fail(e)
-    log.save(token)
-    return ChatResponse(text=f"שגיאה: {e}", actions=[])
+                history.append({
+                    "type": "function_call_output",
+                    "call_id": call.call_id,
+                    "output": json.dumps(result, ensure_ascii=False, default=str),
+                })
+    except Exception as e:
+        log.fail(e)
+        log.save(token)
+        return ChatResponse(text=f"שגיאה: {e}", actions=[])
