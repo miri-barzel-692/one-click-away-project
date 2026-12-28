@@ -7,6 +7,10 @@ export interface AgentAction {
   type: string;
   payload: any;
 }
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  content: string;
+}
 export interface AgentResponse {
   text: string;
   actions: AgentAction[];
@@ -17,15 +21,16 @@ export class AiGuideService {
   private http = inject(HttpClient);
   private readonly api = environment.apiUrl;
 
-  send(message: string): Observable<AgentResponse> {
+  send(message: string, history: ChatTurn[] = []): Observable<AgentResponse> {
     const token = localStorage.getItem('admin_token') ?? '';
     const headers = new HttpHeaders({ 'x-admin-token': token });
-    return this.http.post<AgentResponse>(`${this.api}/agent/chat`, { message }, { headers });
+    return this.http.post<AgentResponse>(`${this.api}/agent/chat`, { message, history }, { headers });
   }
 
   // סטרימינג: קורא את התשובה חלק-חלק. onText לכל קטע טקסט, onDone בסוף עם הפעולות.
-    async sendStream(
+  async sendStream(
     message: string,
+    history: ChatTurn[],
     onText: (chunk: string) => void,
     onDone: (actions: AgentAction[]) => void,
   ): Promise<void> {
@@ -33,7 +38,7 @@ export class AiGuideService {
     const res = await fetch(`${this.api}/agent/chat/stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, history }),
     });
 
     // השרת החזיר שגיאה — זורקים, כדי שה-catch בקומפוננטה יציג הודעה

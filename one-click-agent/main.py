@@ -71,7 +71,7 @@ app.add_middleware(
 class ChatRequest(BaseModel):
     message: str
     token: str = ""
-
+    history: list = []
 
 class ChatResponse(BaseModel):
     text: str
@@ -85,7 +85,7 @@ def health():
 def compute_reply(req: ChatRequest):
     """מריץ את כל הלוגיקה ומחזיר (טקסט, פעולות). כולל הגבלה, לוגים וכלים."""
     log = RequestLogger(req.message)
-    history = [{"role": "user", "content": req.message}]
+    history = list(req.history) + [{"role": "user", "content": req.message}]
     actions = []
     token = req.token
 

@@ -310,12 +310,12 @@ app.post('/api/invites', requireAdmin, async (req, res) => {
 // סטרימינג: מעביר את הזרם מהפייתון ישירות ללקוח, חלק-חלק
 app.post('/api/agent/chat/stream', async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, history } = req.body;
     const token = req.header('x-admin-token') || '';
     const upstream = await fetch(`${AGENT_URL}/chat/stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message, token }),
+      body: JSON.stringify({ message, token, history }),
     });
 
     res.set('Content-Type', 'text/event-stream; charset=utf-8');
@@ -340,12 +340,12 @@ const AGENT_URL = process.env.AGENT_URL || 'http://localhost:8000';
 
 app.post('/api/agent/chat', async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, history } = req.body;
     const token = req.header('x-admin-token') || '';
     const response = await fetch(`${AGENT_URL}/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message, token }),
+      body: JSON.stringify({ message, token, history }),
     });
     const data = await response.json();
     res.json(data);

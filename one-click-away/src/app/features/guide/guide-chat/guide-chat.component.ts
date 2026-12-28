@@ -37,6 +37,12 @@ export class GuideChatComponent implements OnDestroy {
     const text = this.draft.trim();
     if (!text || this.loading()) return;
 
+    // בונים היסטוריה מההודעות עד כה (10 האחרונות), לפני שמוסיפים את החדשה
+    const history = this.messages()
+      .filter((m) => m.text && m.text.trim())
+      .slice(-10)
+      .map((m) => ({ role: (m.from === 'player' ? 'user' : 'assistant') as 'user' | 'assistant', content: m.text }));
+
     this.messages.update((list) => [...list, this.makeMessage('player', text)]);
     this.draft = '';
     this.loading.set(true);
@@ -46,6 +52,7 @@ export class GuideChatComponent implements OnDestroy {
 
     this.agent.sendStream(
       text,
+      history,
       (chunk) => {
         this.pending.push(...chunk); // כל אות נכנסת לתור
         if (this.typeTimer === null) this.typeNext(guideMsg);
