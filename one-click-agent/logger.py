@@ -46,7 +46,7 @@ class RequestLogger:
         self.status = "error"
         self.error = str(error)
 
-        def save(self, token=""):
+    def save(self, token=""):
         duration = round(time.time() - self.start, 3)
         entry = {
             "message": self.message,
