@@ -32,6 +32,16 @@ const inviteSchema = new mongoose.Schema({
   code: String,
   recipientLabel: String,
   durationSeconds: Number,
+  // תוכן המסמך שה-AI יצר — נשמר כדי שהקישור יציג את המסמך הנכון
+  pdfFilename: String,
+  orgName: String,
+  orgSubtitle: String,
+  docSubject: String,
+  docBody: String,
+  signName: String,
+  signRole: String,
+  logo: String,
+  accentColor: String,
   createdAt: { type: Date, default: Date.now },
 });
 const Invite = mongoose.model('Invite', inviteSchema);
@@ -215,10 +225,18 @@ app.get('/api/invites/:id', async (req, res) => {
   if (found) {
     return res.json({
       id: found.code,
-      coordinatorName: 'רכזת הפרקטיקום',
-      messageText: 'לאור שינויים במועדים, יש לעבור על הקובץ עוד היום.',
       recipientLabel: found.recipientLabel || 'חברה',
       durationSeconds: found.durationSeconds || 59,
+      // תוכן המסמך שה-AI יצר — כדי שהקישור יציג את המסמך הנכון
+      pdfFilename: found.pdfFilename || '',
+      orgName: found.orgName || '',
+      orgSubtitle: found.orgSubtitle || '',
+      docSubject: found.docSubject || '',
+      docBody: found.docBody || '',
+      signName: found.signName || '',
+      signRole: found.signRole || '',
+      logo: found.logo || '',
+      accentColor: found.accentColor || '',
       createdAt: found.createdAt,
       opened: false,
     });
@@ -268,9 +286,17 @@ app.post('/api/admin/login', (req, res) => {
 
 // יצירת הזמנה חדשה (מוגן!)
 app.post('/api/invites', requireAdmin, async (req, res) => {
-  const { recipientLabel, durationSeconds } = req.body;
+  const {
+    recipientLabel, durationSeconds,
+    pdfFilename, orgName, orgSubtitle, docSubject, docBody,
+    signName, signRole, logo, accentColor,
+  } = req.body;
   const code = Math.random().toString(36).substring(2, 8);
-  const invite = await Invite.create({ code, recipientLabel, durationSeconds });
+  const invite = await Invite.create({
+    code, recipientLabel, durationSeconds,
+    pdfFilename, orgName, orgSubtitle, docSubject, docBody,
+    signName, signRole, logo, accentColor,
+  });
   res.status(201).json({
     id: invite.code,
     recipientLabel: invite.recipientLabel,

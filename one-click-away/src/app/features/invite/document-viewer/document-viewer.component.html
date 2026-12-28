@@ -10,80 +10,116 @@
   <main class="page-area">
     <article class="sheet" [appGlitch]="glitching()">
 
-      <!-- נייר מכתבים -->
-      <header class="letterhead">
-        <img class="lh-logo" src="doc/logo.svg" alt="סמל בית הפרקטיקום" />
-        <div class="lh-text">
-          <div class="lh-name">בית פרקטיקום להכשרה מעשית</div>
-          <div class="lh-sub">מדור הכשרה ושיבוץ · מרכז ההדרכה</div>
+      @if (hasDoc) {
+        <!-- ===== מסמך דינמי לפי מה שה-AI יצר ===== -->
+        <header class="letterhead">
+          <div class="lh-logo"
+               [style.background]="invite?.accentColor"
+               style="display:flex; align-items:center; justify-content:center; border-radius:10px; color:#fff; font-size:26px;">
+            {{ invite?.logo }}
+          </div>
+          <div class="lh-text">
+            <div class="lh-name" [style.color]="invite?.accentColor">{{ invite?.orgName }}</div>
+            <div class="lh-sub">{{ invite?.orgSubtitle }}</div>
+          </div>
+        </header>
+        <div class="lh-rule" [style.background]="invite?.accentColor"></div>
+
+        <div class="meta-row">
+          <span>סימוכין: ‎פ/2026-041</span>
+          <span>{{ modifiedAt | date:'dd/MM/yyyy' }}</span>
         </div>
-      </header>
-      <div class="lh-rule"></div>
 
-      <!-- תאריך וסימוכין -->
-      <div class="meta-row">
-        <span>סימוכין: ‎פ/2026-041</span>
-        <span>{{ modifiedAt | date:'dd/MM/yyyy' }}</span>
-      </div>
+        <p class="subject">הנדון: {{ invite?.docSubject }}</p>
 
-      <!-- הנדון -->
-      <p class="subject">הנדון: קול קורא – הגשת מועמדות לפרקטיקום, מחזור מרץ–מאי</p>
+        <div class="body">
+          @for (para of docParagraphs; track para) {
+            <p>{{ para }}</p>
+          }
 
-      <div class="body">
-        <p>לכבוד הסטודנטיות במסלול,</p>
-
-        <p>בחודש מרץ ייפתח במסגרת בית פרקטיקום מחזור הכשרה חדש, בהיקף של שלושה חודשים,
-          עד סוף מאי. במהלך המחזור ישולבו המתקבלות בעבודה מעשית על פרויקטים, בליווי והנחיה צמודים.</p>
-
-        <p>לאור מספר המקומות המוגבל, נפתחת בזאת הרשמה מוקדמת. על המעוניינות לעמוד בתנאי הסף
-          ולהשלים את שלבי ההגשה כמפורט להלן.</p>
-
-        <p class="h">1. תנאי סף</p>
-        <ol class="sub">
-          <li>סטודנטית פעילה במסלול, בשנת הלימודים הנוכחית.</li>
-          <li>השלמת כל מטלות החובה של הסמסטר הקודם.</li>
-          <li>זמינות של שני ימי הכשרה בשבוע לאורך כל תקופת המחזור.</li>
-        </ol>
-
-        <p class="h">2. שלבי ההגשה והמועדים</p>
-        <table class="schedule">
-          <tbody>
-            <tr>
-              <td class="n">א.</td>
-              <td>הגשת טופס מועמדות ומסמכים נלווים</td>
-              <td class="d">עד ‎24/12</td>
-            </tr>
-            <tr>
-              <td class="n">ב.</td>
-              <td>שיחת היכרות אישית</td>
-              <td class="d">‎28/12–30/12</td>
-            </tr>
-            <tr>
-              <td class="n">ג.</td>
-              <td>פרסום שמות המתקבלות</td>
-              <td class="d">‎05/01</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <p class="h">3. מסמכים נדרשים</p>
-        <ol class="sub">
-          <li>טופס מועמדות מלא וחתום.</li>
-          <li>קורות חיים מעודכנים.</li>
-          <li>תיק עבודות או קישור לפרויקט אישי.</li>
-        </ol>
-
-        <p class="note">יובהר כי מספר המקומות מוגבל, המועמדויות ייבחנו על פי סדר הגשתן,
-          ולא יתקבלו פניות לאחר המועד האחרון.</p>
-
-        <div class="sign">
-          <p>בברכה,</p>
-          <p class="sig-name">שושי טעפ</p>
-          <p class="sig-role">מנחת הפרקטיקום</p>
+          <div class="sign">
+            <p>בברכה,</p>
+            <p class="sig-name">{{ invite?.signName }}</p>
+            <p class="sig-role">{{ invite?.signRole }}</p>
+          </div>
         </div>
-      </div>
 
-      <div class="footer">בית פרקטיקום להכשרה מעשית · מדור הכשרה ושיבוץ · טל' 02-5804692</div>
+        <div class="footer">{{ invite?.orgName }}</div>
+
+      } @else {
+        <!-- ===== מסמך ברירת מחדל (למקרה שאין תוכן מה-AI) ===== -->
+        <header class="letterhead">
+          <img class="lh-logo" src="doc/logo.svg" alt="סמל בית הפרקטיקום" />
+          <div class="lh-text">
+            <div class="lh-name">בית פרקטיקום להכשרה מעשית</div>
+            <div class="lh-sub">מדור הכשרה ושיבוץ · מרכז ההדרכה</div>
+          </div>
+        </header>
+        <div class="lh-rule"></div>
+
+        <div class="meta-row">
+          <span>סימוכין: ‎פ/2026-041</span>
+          <span>{{ modifiedAt | date:'dd/MM/yyyy' }}</span>
+        </div>
+
+        <p class="subject">הנדון: קול קורא – הגשת מועמדות לפרקטיקום, מחזור מרץ–מאי</p>
+
+        <div class="body">
+          <p>לכבוד הסטודנטיות במסלול,</p>
+
+          <p>בחודש מרץ ייפתח במסגרת בית פרקטיקום מחזור הכשרה חדש, בהיקף של שלושה חודשים,
+            עד סוף מאי. במהלך המחזור ישולבו המתקבלות בעבודה מעשית על פרויקטים, בליווי והנחיה צמודים.</p>
+
+          <p>לאור מספר המקומות המוגבל, נפתחת בזאת הרשמה מוקדמת. על המעוניינות לעמוד בתנאי הסף
+            ולהשלים את שלבי ההגשה כמפורט להלן.</p>
+
+          <p class="h">1. תנאי סף</p>
+          <ol class="sub">
+            <li>סטודנטית פעילה במסלול, בשנת הלימודים הנוכחית.</li>
+            <li>השלמת כל מטלות החובה של הסמסטר הקודם.</li>
+            <li>זמינות של שני ימי הכשרה בשבוע לאורך כל תקופת המחזור.</li>
+          </ol>
+
+          <p class="h">2. שלבי ההגשה והמועדים</p>
+          <table class="schedule">
+            <tbody>
+              <tr>
+                <td class="n">א.</td>
+                <td>הגשת טופס מועמדות ומסמכים נלווים</td>
+                <td class="d">עד ‎24/12</td>
+              </tr>
+              <tr>
+                <td class="n">ב.</td>
+                <td>שיחת היכרות אישית</td>
+                <td class="d">‎28/12–30/12</td>
+              </tr>
+              <tr>
+                <td class="n">ג.</td>
+                <td>פרסום שמות המתקבלות</td>
+                <td class="d">‎05/01</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="h">3. מסמכים נדרשים</p>
+          <ol class="sub">
+            <li>טופס מועמדות מלא וחתום.</li>
+            <li>קורות חיים מעודכנים.</li>
+            <li>תיק עבודות או קישור לפרויקט אישי.</li>
+          </ol>
+
+          <p class="note">יובהר כי מספר המקומות מוגבל, המועמדויות ייבחנו על פי סדר הגשתן,
+            ולא יתקבלו פניות לאחר המועד האחרון.</p>
+
+          <div class="sign">
+            <p>בברכה,</p>
+            <p class="sig-name">שושי טעפ</p>
+            <p class="sig-role">מנחת הפרקטיקום</p>
+          </div>
+        </div>
+
+        <div class="footer">בית פרקטיקום להכשרה מעשית · מדור הכשרה ושיבוץ · טל' 02-5804692</div>
+      }
 
     </article>
   </main>

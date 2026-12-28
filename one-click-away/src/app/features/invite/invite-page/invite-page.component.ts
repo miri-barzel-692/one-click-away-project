@@ -38,6 +38,8 @@ export class InvitePageComponent implements OnInit {
       this.loading.set(false);
       if (invite) {
         this.invite.set(invite);
+        const base = invite.pdfFilename || this.attachmentBase;
+        this.title.setTitle(base.endsWith(this.attachmentExt) ? base : base + this.attachmentExt);
         this.game.setDuration(invite.durationSeconds);
         this.game.setStage('DOCUMENT'); // נכנסים ישר למסמך
       } else {

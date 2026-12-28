@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, of, catchError, retry, timer, throwError } from 'rxjs';
-import { Invite, CreatedInvite } from '../models/invite.model';
+import { Invite, CreatedInvite, NewInvite  } from '../models/invite.model';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
@@ -31,13 +31,7 @@ export class InvitesService {
     );
   }
 
-  createInvite(
-    recipientLabel: string,
-    durationSeconds: number,
-  ): Observable<{ id: string; recipientLabel: string; durationSeconds: number }> {
-    return this.http.post<{ id: string; recipientLabel: string; durationSeconds: number }>(
-      `${this.api}/invites`,
-      { recipientLabel, durationSeconds },
-    );
+  createInvite(data: NewInvite): Observable<CreatedInvite> {
+    return this.http.post<CreatedInvite>(`${this.api}/invites`, data);
   }
 }

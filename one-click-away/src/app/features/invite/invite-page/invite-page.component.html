@@ -14,7 +14,7 @@
   }
 
   @if (game.stage() === 'DOCUMENT') {
-    <app-document-viewer [fileName]="attachmentName" (escalate)="onEscalate()" />
+    <app-document-viewer [invite]="invite()" [fallbackName]="attachmentName" (escalate)="onEscalate()" />
   }
   @if (game.stage() === 'ESCALATION') {
     <app-escalation-stage (done)="onEscalationDone()" />

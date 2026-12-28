@@ -79,7 +79,19 @@ export class GuideChatComponent {
   approve(msg: ChatMessage): void {
     if (!msg.proposal) return;
     const p = msg.proposal;
-    this.invites.createInvite(p.recipientLabel, p.durationSeconds).subscribe({
+    this.invites.createInvite({
+      recipientLabel: p.recipientLabel,
+      durationSeconds: p.durationSeconds,
+      pdfFilename: p.pdfFilename,
+      orgName: p.orgName,
+      orgSubtitle: p.orgSubtitle,
+      docSubject: p.docSubject,
+      docBody: p.docBody,
+      signName: p.signName,
+      signRole: p.signRole,
+      logo: p.logo,
+      accentColor: p.accentColor,
+    }).subscribe({
       next: (invite) => {
         this.emailDraft.set({
           recipientLabel: p.recipientLabel,

@@ -26,7 +26,19 @@ export class InviteFormComponent {
     }
     this.saving.set(true);
     const { recipientLabel, durationSeconds } = this.form.getRawValue();
-    this.invites.createInvite(recipientLabel, durationSeconds).subscribe({
+    this.invites.createInvite({
+      recipientLabel,
+      durationSeconds,
+      pdfFilename: '',
+      orgName: '',
+      orgSubtitle: '',
+      docSubject: '',
+      docBody: '',
+      signName: '',
+      signRole: '',
+      logo: '',
+      accentColor: '',
+    }).subscribe({
       next: (invite) => {
         this.created.emit(invite);
         this.form.reset({ recipientLabel: '', durationSeconds: 60 });
