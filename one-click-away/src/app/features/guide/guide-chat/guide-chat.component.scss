@@ -228,3 +228,18 @@
   color: #9a9098;
   background: rgba(255, 255, 255, 0.05);
 }
+// סמן ההקלדה
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-inline-start: 3px;
+  vertical-align: text-bottom;
+  border-radius: 1px;
+  background: #ff4d5e;
+  animation: caret-blink 0.9s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AiGuideService } from '../../../core/services/ai-guide.service';
@@ -12,7 +12,7 @@ import { ChatMessage } from '../../../core/models/chat-message.model';
   templateUrl: './guide-chat.component.html',
   styleUrl: './guide-chat.component.scss',
 })
-export class GuideChatComponent {
+export class GuideChatComponent implements OnDestroy {
   private agent = inject(AiGuideService);
   private invites = inject(InvitesService);
   private emailDraft = inject(EmailDraftService);
@@ -23,11 +23,17 @@ export class GuideChatComponent {
   readonly loading = signal(false);
   draft = '';
 
+  // אפקט הקלדה
+  readonly typingId = signal<string | null>(null); // ההודעה שנכתבת עכשיו
+  private pending: string[] = [];                  // אותיות שהגיעו ועוד לא נכתבו
+  private typeTimer: ReturnType<typeof setTimeout> | null = null;
+  private afterTyping: (() => void) | null = null; // מה לעשות כשההקלדה מסתיימת
+
   toggle(): void {
     this.open.update((v) => !v);
   }
 
-    send(): void {
+  send(): void {
     const text = this.draft.trim();
     if (!text || this.loading()) return;
 
@@ -35,24 +41,69 @@ export class GuideChatComponent {
     this.draft = '';
     this.loading.set(true);
 
-    // הודעת העוזר מתחילה ריקה ומתמלאת תוך כדי הסטרימינג
     const guideMsg = this.makeMessage('guide', '');
     this.messages.update((list) => [...list, guideMsg]);
 
     this.agent.sendStream(
       text,
       (chunk) => {
-        guideMsg.text += chunk;
-        this.messages.update((list) => [...list]);
+        this.pending.push(...chunk); // כל אות נכנסת לתור
+        if (this.typeTimer === null) this.typeNext(guideMsg);
       },
       (actions) => {
-        this.handleActions(actions);
-        this.loading.set(false);
+        // כרטיס ההצעה יופיע רק אחרי שההקלדה נגמרת
+        this.afterTyping = () => {
+          this.handleActions(actions);
+          this.loading.set(false);
+        };
+        if (this.typeTimer === null) this.finishTyping();
       },
     ).catch(() => {
+      this.stopTyping();
       guideMsg.text = 'אירעה שגיאה. נסי שוב.';
       this.loading.set(false);
     });
+  }
+
+  ngOnDestroy(): void {
+    this.stopTyping();
+  }
+
+  // כותב אות אחת, וקובע מתי תיכתב הבאה
+  private typeNext(msg: ChatMessage): void {
+    const char = this.pending.shift();
+    if (char === undefined) {
+      this.typeTimer = null;
+      if (this.afterTyping) this.finishTyping();
+      return;
+    }
+    this.typingId.set(msg.id);
+    msg.text += char;
+    this.messages.update((list) => [...list]);
+    this.typeTimer = setTimeout(() => this.typeNext(msg), this.typingDelay(char));
+  }
+
+  // קצב אנושי: לא אחיד, עם עצירה קטנה אחרי סימני פיסוק
+  private typingDelay(char: string): number {
+    if (this.pending.length > 120) return 12; // תשובה ארוכה — מקלידים מהר יותר
+    if ('.!?'.includes(char)) return 380;
+    if (',:;'.includes(char)) return 200;
+    if (char === ' ') return 60 + Math.random() * 60;
+    return 35 + Math.random() * 55;
+  }
+
+  private finishTyping(): void {
+    const action = this.afterTyping;
+    this.stopTyping();
+    action?.();
+  }
+
+  private stopTyping(): void {
+    if (this.typeTimer !== null) clearTimeout(this.typeTimer);
+    this.typeTimer = null;
+    this.pending = [];
+    this.afterTyping = null;
+    this.typingId.set(null);
   }
 
   private handleActions(actions: { type: string; payload: any }[]): void {
