@@ -27,7 +27,7 @@ def create_client() -> OpenAI:
 
 client = create_client()
 MODEL = "SAI4"
-MOCK = True  # כשדולק — מחזיר נתוני דמו בלי לקרוא ל-SAI (לפיתוח). לכיבוי: False
+MOCK = False  # כשדולק — מחזיר נתוני דמו בלי לקרוא ל-SAI (לפיתוח). לכיבוי: False
 
 limiter = UsageLimiter(max_requests=20, window_seconds=3600)
 
