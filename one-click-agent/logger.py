@@ -1,6 +1,7 @@
 import os
 import time
 import json
+import threading
 import urllib.request
 from collections import defaultdict
 
@@ -45,7 +46,7 @@ class RequestLogger:
         self.status = "error"
         self.error = str(error)
 
-    def save(self, token=""):
+        def save(self, token=""):
         duration = round(time.time() - self.start, 3)
         entry = {
             "message": self.message,
@@ -57,6 +58,11 @@ class RequestLogger:
             "outputTokens": self.output_tokens,
             "costUsd": self.cost_usd,
         }
+        # שולחים ברקע, כדי שהתשובה למשתמשת לא תחכה לשמירת הלוג
+        threading.Thread(target=self._send, args=(entry, token), daemon=True).start()
+        return entry
+
+    def _send(self, entry, token):
         try:
             data = json.dumps(entry, ensure_ascii=False).encode("utf-8")
             request = urllib.request.Request(
@@ -65,10 +71,9 @@ class RequestLogger:
                 headers={"Content-Type": "application/json", "x-admin-token": token},
                 method="POST",
             )
-            urllib.request.urlopen(request)
+            urllib.request.urlopen(request, timeout=60)
         except Exception as e:
             print("לא הצליח לשמור לוג:", e)
-        return entry
 
 class UsageLimiter:
     """מגביל שימוש לכל משתמש: מקסימום בקשות בתוך חלון זמן."""

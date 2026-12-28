@@ -24,7 +24,7 @@ export class AiGuideService {
   }
 
   // סטרימינג: קורא את התשובה חלק-חלק. onText לכל קטע טקסט, onDone בסוף עם הפעולות.
-  async sendStream(
+    async sendStream(
     message: string,
     onText: (chunk: string) => void,
     onDone: (actions: AgentAction[]) => void,
@@ -36,9 +36,13 @@ export class AiGuideService {
       body: JSON.stringify({ message }),
     });
 
-    const reader = res.body!.getReader();
+    // השרת החזיר שגיאה — זורקים, כדי שה-catch בקומפוננטה יציג הודעה
+    if (!res.ok || !res.body) throw new Error(`stream failed: ${res.status}`);
+
+    const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
+    let finished = false; // האם הגיעה שורת ה-done
 
     while (true) {
       const { done, value } = await reader.read();
@@ -50,8 +54,14 @@ export class AiGuideService {
         if (!line.trim()) continue;
         const msg = JSON.parse(line);
         if (msg.type === 'text') onText(msg.value);
-        else if (msg.type === 'done') onDone(msg.actions ?? []);
+        else if (msg.type === 'done') {
+          finished = true;
+          onDone(msg.actions ?? []);
+        }
       }
     }
+
+    // הזרם נגמר בלי done — התשובה נקטעה או שלא הגיעה בכלל
+    if (!finished) throw new Error('stream ended early');
   }
 }

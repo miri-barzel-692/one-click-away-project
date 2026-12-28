@@ -152,7 +152,7 @@ def chat_stream(req: ChatRequest):
             time.sleep(0.25)
         yield json.dumps({"type": "done", "actions": actions}, ensure_ascii=False) + "\n"
 
-        return StreamingResponse(
+    return StreamingResponse(
         generate(),
         media_type="application/x-ndjson",
         headers={"X-Accel-Buffering": "no", "Cache-Control": "no-cache"},
