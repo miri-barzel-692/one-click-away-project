@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from openai import OpenAI
 from tools import TOOLS, SERVER_TOOLS, CLIENT_TOOLS, PROTECTED_TOOLS
-from logger import RequestLogger
+from logger import RequestLogger, UsageLimiter
 
 _orig = ssl.create_default_context
 def _relaxed(*a, **k):
@@ -27,6 +27,8 @@ def create_client() -> OpenAI:
 client = create_client()
 MODEL = "SAI4"
 MOCK = True  # כשדולק — מחזיר נתוני דמו בלי לקרוא ל-SAI (לפיתוח). לכיבוי: False
+
+limiter = UsageLimiter(max_requests=20, window_seconds=3600)
 
 DEMO_ACTION = {
     "type": "prepare_email",
@@ -84,6 +86,12 @@ def chat(req: ChatRequest):
     history = [{"role": "user", "content": req.message}]
     actions = []
     token = req.token
+    user_key = token or "anon"
+    if not limiter.allowed(user_key):
+        log.fail("rate_limited")
+        log.save(token)
+        return ChatResponse(text="חרגת ממכסת השימוש הנוכחית. נסי שוב בעוד זמן מה.", actions=[])
+
     if MOCK:
         log.tool_called("prepare_email")
         log.save(token)
@@ -96,6 +104,7 @@ def chat(req: ChatRequest):
                 input=history,
                 tools=TOOLS,
             )
+            log.add_usage(response.usage)
             history += response.output
 
             function_calls = [item for item in response.output if item.type == "function_call"]

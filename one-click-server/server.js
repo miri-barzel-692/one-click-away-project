@@ -67,6 +67,10 @@ const Log = mongoose.model('Log', new mongoose.Schema({
   status: String,
   error: String,
   durationSeconds: Number,
+  // מעקב עלות — מספר הטוקנים והעלות המשוערת
+  inputTokens: Number,
+  outputTokens: Number,
+  costUsd: Number,
   createdAt: { type: Date, default: Date.now },
 }));
 async function seedIfEmpty() {
