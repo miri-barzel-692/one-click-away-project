@@ -1,4 +1,4 @@
-import os, ssl, json
+import os, ssl, json, time
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -6,6 +6,7 @@ from pydantic import BaseModel
 from openai import OpenAI
 from tools import TOOLS, SERVER_TOOLS, CLIENT_TOOLS, PROTECTED_TOOLS
 from logger import RequestLogger, UsageLimiter
+from fastapi.responses import StreamingResponse
 
 _orig = ssl.create_default_context
 def _relaxed(*a, **k):
@@ -79,23 +80,24 @@ class ChatResponse(BaseModel):
 def health():
     return {"status": "ok", "model": MODEL}
 
-
-@app.post("/chat", response_model=ChatResponse)
-def chat(req: ChatRequest):
+def compute_reply(req: ChatRequest):
+    """מריץ את כל הלוגיקה ומחזיר (טקסט, פעולות). כולל הגבלה, לוגים וכלים."""
     log = RequestLogger(req.message)
     history = [{"role": "user", "content": req.message}]
     actions = []
     token = req.token
+
+    # הגבלת שימוש: חוסם משתמש שחרג מהמכסה
     user_key = token or "anon"
     if not limiter.allowed(user_key):
         log.fail("rate_limited")
         log.save(token)
-        return ChatResponse(text="חרגת ממכסת השימוש הנוכחית. נסי שוב בעוד זמן מה.", actions=[])
+        return "חרגת ממכסת השימוש הנוכחית. נסי שוב בעוד זמן מה.", []
 
     if MOCK:
         log.tool_called("prepare_email")
         log.save(token)
-        return ChatResponse(text="הכנתי הזמנה מותאמת לנמענת. אשרי כדי להמשיך.", actions=[DEMO_ACTION])
+        return "הכנתי הזמנה מותאמת לנמענת. אשרי כדי להמשיך.", [DEMO_ACTION]
     try:
         while True:
             response = client.responses.create(
@@ -104,14 +106,14 @@ def chat(req: ChatRequest):
                 input=history,
                 tools=TOOLS,
             )
-            log.add_usage(response.usage)
+            log.add_usage(response.usage)  # צבירת טוקנים/עלות
             history += response.output
 
             function_calls = [item for item in response.output if item.type == "function_call"]
 
             if not function_calls:
                 log.save(token)
-                return ChatResponse(text=response.output_text, actions=actions)
+                return response.output_text, actions
 
             for call in function_calls:
                 log.tool_called(call.name)
@@ -133,4 +135,21 @@ def chat(req: ChatRequest):
     except Exception as e:
         log.fail(e)
         log.save(token)
-        return ChatResponse(text=f"שגיאה: {e}", actions=[])
+        return f"שגיאה: {e}", []
+
+@app.post("/chat", response_model=ChatResponse)
+def chat(req: ChatRequest):
+    text, actions = compute_reply(req)
+    return ChatResponse(text=text, actions=actions)
+
+@app.post("/chat/stream")
+def chat_stream(req: ChatRequest):
+    # סטרימינג: שולח את התשובה מילה-מילה כ-NDJSON (שורת JSON לכל חלק)
+    def generate():
+        text, actions = compute_reply(req)
+        for word in text.split(" "):
+            yield json.dumps({"type": "text", "value": word + " "}, ensure_ascii=False) + "\n"
+            time.sleep(0.05)
+        yield json.dumps({"type": "done", "actions": actions}, ensure_ascii=False) + "\n"
+
+    return StreamingResponse(generate(), media_type="application/x-ndjson")

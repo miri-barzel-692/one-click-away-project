@@ -27,7 +27,7 @@ export class GuideChatComponent {
     this.open.update((v) => !v);
   }
 
-  send(): void {
+    send(): void {
     const text = this.draft.trim();
     if (!text || this.loading()) return;
 
@@ -35,18 +35,23 @@ export class GuideChatComponent {
     this.draft = '';
     this.loading.set(true);
 
-    this.agent.send(text).subscribe({
-      next: (res) => {
-        if (res.text) {
-          this.messages.update((list) => [...list, this.makeMessage('guide', res.text)]);
-        }
-        this.handleActions(res.actions);
+    // הודעת העוזר מתחילה ריקה ומתמלאת תוך כדי הסטרימינג
+    const guideMsg = this.makeMessage('guide', '');
+    this.messages.update((list) => [...list, guideMsg]);
+
+    this.agent.sendStream(
+      text,
+      (chunk) => {
+        guideMsg.text += chunk;
+        this.messages.update((list) => [...list]);
+      },
+      (actions) => {
+        this.handleActions(actions);
         this.loading.set(false);
       },
-      error: () => {
-        this.messages.update((list) => [...list, this.makeMessage('guide', 'אירעה שגיאה. נסי שוב.')]);
-        this.loading.set(false);
-      },
+    ).catch(() => {
+      guideMsg.text = 'אירעה שגיאה. נסי שוב.';
+      this.loading.set(false);
     });
   }
 

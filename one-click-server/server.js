@@ -77,9 +77,9 @@ async function seedIfEmpty() {
   const count = await Score.countDocuments();
   if (count === 0) {
     await Score.insertMany([
-      { playerName: 'דנה',  success: true,  solveSeconds: 23, filesLostPercent: 0.15, wrongAttempts: 0 },
-      { playerName: 'מיכל', success: true,  solveSeconds: 31, filesLostPercent: 0.25, wrongAttempts: 1 },
-      { playerName: 'רות',  success: false, solveSeconds: 59, filesLostPercent: 1.0,  wrongAttempts: 3 },
+      { playerName: 'דנה', success: true, solveSeconds: 23, filesLostPercent: 0.15, wrongAttempts: 0 },
+      { playerName: 'מיכל', success: true, solveSeconds: 31, filesLostPercent: 0.25, wrongAttempts: 1 },
+      { playerName: 'רות', success: false, solveSeconds: 59, filesLostPercent: 1.0, wrongAttempts: 3 },
     ]);
     console.log('🌱 Seeded initial scores');
   }
@@ -307,7 +307,33 @@ app.post('/api/invites', requireAdmin, async (req, res) => {
     durationSeconds: invite.durationSeconds,
   });
 });
+// סטרימינג: מעביר את הזרם מהפייתון ישירות ללקוח, חלק-חלק
+app.post('/api/agent/chat/stream', async (req, res) => {
+  try {
+    const { message } = req.body;
+    const token = req.header('x-admin-token') || '';
+    const upstream = await fetch(`${AGENT_URL}/chat/stream`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, token }),
+    });
 
+    res.set('Content-Type', 'application/x-ndjson');
+    res.set('Cache-Control', 'no-cache');
+
+    const reader = upstream.body.getReader();
+    const decoder = new TextDecoder();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      res.write(decoder.decode(value, { stream: true }));
+    }
+    res.end();
+  } catch (err) {
+    console.error('Agent stream error:', err.message);
+    res.status(500).json({ error: 'agent error' });
+  }
+});
 const AGENT_URL = process.env.AGENT_URL || 'http://localhost:8000';
 
 app.post('/api/agent/chat', async (req, res) => {
